@@ -1,31 +1,72 @@
 <?php
-$conn = new mysqli("localhost", "root", "", "inclusIA");
+header("Content-Type: application/json; charset=utf-8");
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-if ($conn->connect_error) {
-    die("Erro na conexão: " . $conn->connect_error);
+function responder($ok, $mensagem, $extra = []) {
+    echo json_encode(array_merge(["ok" => $ok, "mensagem" => $mensagem], $extra), JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
-if (isset($_POST["nome"]) && isset($_POST["idade"])) {
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    responder(false, "Método inválido.");
+}
 
-    $nome = trim($_POST["nome"]);
-    $idade = intval($_POST["idade"]); 
+$nome         = trim($_POST["nome"] ?? "");
+$idade        = intval($_POST["idade"] ?? 0);
+$email        = strtolower(trim($_POST["email"] ?? ""));
+$senha        = $_POST["senha"] ?? "";
+$necessidades = $_POST["necessidades"] ?? [];
+$nomeResp     = trim($_POST["nomeResp"] ?? "");
+$telResp      = trim($_POST["telResp"] ?? "");
+$emailResp    = trim($_POST["emailResp"] ?? "");
 
-    $stmt = $conn->prepare("INSERT INTO usuarios (nome, idade) VALUES (?, ?)");
-    if ($stmt) {
-        $stmt->bind_param("si", $nome, $idade);
+if ($nome === "" || $idade < 1 || $senha === "" || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    responder(false, "Preencha nome, idade, e-mail válido e senha.");
+}
 
-        if ($stmt->execute()) {
-            echo "Cadastro realizado com sucesso!";
-        } else {
-            echo "Erro ao cadastrar: " . $stmt->error;
+try {
+    $conn = new mysqli("localhost", "root", "", "inclusIA");
+    $conn->set_charset("utf8mb4");
+    $conn->begin_transaction();
+
+    // usuário (a senha é salva criptografada)
+    $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
+    $stmt = $conn->prepare("INSERT INTO usuarios (nome, idade, email, senha_hash) VALUES (?, ?, ?, ?)");
+    $stmt->bind_param("siss", $nome, $idade, $email, $senhaHash);
+    $stmt->execute();
+    $usuarioId = $conn->insert_id;
+    $stmt->close();
+
+    // necessidades marcadas
+    $permitidas = ["auditiva", "visual", "motora", "intelectual", "nenhuma"];
+    $stmt = $conn->prepare("INSERT INTO usuario_necessidades (usuario_id, tipo) VALUES (?, ?)");
+    foreach ((array) $necessidades as $tipo) {
+        if (in_array($tipo, $permitidas, true)) {
+            $stmt->bind_param("is", $usuarioId, $tipo);
+            $stmt->execute();
         }
-
-        $stmt->close();
-    } else {
-        echo "Erro ao preparar a consulta: " . $conn->error;
     }
-} else {
-    echo "Campos nome e idade são obrigatórios.";
+    $stmt->close();
+
+    // responsável (opcional)
+    if ($nomeResp !== "" || $telResp !== "" || $emailResp !== "") {
+        $stmt = $conn->prepare("INSERT INTO responsaveis (usuario_id, nome, telefone, email) VALUES (?, ?, ?, ?)");
+        $stmt->bind_param("isss", $usuarioId, $nomeResp, $telResp, $emailResp);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    $conn->commit();
+    $conn->close();
+
+    responder(true, "Cadastro realizado com sucesso!", ["nome" => $nome, "idade" => $idade]);
+
+} catch (mysqli_sql_exception $e) {
+    if (isset($conn)) {
+        $conn->rollback();
+    }
+    if ($e->getCode() === 1062) {
+        responder(false, "Este e-mail já está cadastrado. Faça login.");
+    }
+    responder(false, "Erro ao cadastrar. Tente novamente.");
 }
-$conn->close();
-?>
