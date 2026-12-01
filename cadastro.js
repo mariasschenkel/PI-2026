@@ -26,6 +26,7 @@ document.getElementById("cadastroForm").addEventListener("submit", async functio
   const telResp = document.getElementById("telResp").value.trim();
   const emailResp = document.getElementById("emailResp").value.trim();
 
+<<<<<<< HEAD
   // lê a lista de usuários já cadastrados
   let usuarios = [];
   try {
@@ -56,5 +57,11 @@ document.getElementById("cadastroForm").addEventListener("submit", async functio
   localStorage.setItem("usuarioIdade", idade);
 
   // redireciona para principal.html
+=======
+  localStorage.setItem("usuarioNome", nome);
+  localStorage.setItem("usuarioIdade", idade);
+
+
+>>>>>>> 09080b03c35137cc867e11ae63ac056c74023aff
   window.location.href = "principal.html";
 });
