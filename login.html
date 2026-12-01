@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - InclusIA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="background">
+    <div class="bubble b1"></div>
+    <div class="bubble b2"></div>
+    <div class="bubble b3"></div>
+    <div class="bubble b4"></div>
+    <div class="bubble b5"></div>
+    <div class="bubble b6"></div>
+    <div class="bubble b7"></div>
+    <div class="bubble b8"></div>
+  </div>
+
+  <main class="container">
+    <h1>LOGIN</h1>
+
+    <form id="loginForm">
+
+      <label for="email">E-MAIL</label>
+      <input type="email" id="email" name="email" required>
+
+      <label for="senha">SENHA</label>
+      <input type="password" id="senha" name="senha" required>
+
+      <p id="mensagemErro" class="mensagem-erro"></p>
+
+      <button type="submit" class="btn-cadastrar">ENTRAR</button>
+
+      <p class="texto-auxiliar">Ainda não tem cadastro?</p>
+      <a href="index.html" class="btn-secundario">CADASTRAR-SE</a>
+
+    </form>
+  </main>
+
+<script src="login.js"></script>
+
+</body>
+</html>
