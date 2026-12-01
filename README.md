@@ -41,3 +41,14 @@ A acessibilidade e um dos principais requisitos do InclusIA. A interface foi pen
 
 O projeto busca proporcionar uma experiencia de navegacao simples, considerando diferentes necessidades e formas de comunicacao.
 
+
+## Como executar (XAMPP)
+
+1. Copie a pasta do projeto para dentro de `C:\xampp\htdocs\` (ex.: `C:\xampp\htdocs\PI-2026`).
+2. No painel do XAMPP, ligue o **Apache** e o **MySQL**.
+3. Abra o site pelo navegador em `http://localhost/PI-2026/index.html`.
+   - Nao abra o arquivo com dois cliques nem use o Live Server: o PHP so funciona pelo Apache.
+4. Na primeira vez, o banco `inclusIA` e as tabelas sao criados automaticamente a partir do arquivo `banco.sql`
+   (se quiser, tambem e possivel importar o `banco.sql` manualmente: `mysql -u root < banco.sql`).
+
+A conexao com o MySQL fica em `conexao.php` (usuario `root`, sem senha, que e o padrao do XAMPP).

@@ -1,6 +1,6 @@
 <?php
+require_once __DIR__ . "/conexao.php";
 header("Content-Type: application/json; charset=utf-8");
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 function responder($ok, $mensagem, $extra = []) {
     echo json_encode(array_merge(["ok" => $ok, "mensagem" => $mensagem], $extra), JSON_UNESCAPED_UNICODE);
@@ -19,8 +19,7 @@ if ($email === "" || $senha === "") {
 }
 
 try {
-    $conn = new mysqli("localhost", "root", "", "inclusIA");
-    $conn->set_charset("utf8mb4");
+    $conn = conectar();
 
     $stmt = $conn->prepare("SELECT id, nome, idade, senha_hash FROM usuarios WHERE email = ?");
     $stmt->bind_param("s", $email);
@@ -43,6 +42,6 @@ try {
         "idade" => (int) $usuario["idade"]
     ]);
 
-} catch (mysqli_sql_exception $e) {
-    responder(false, "Erro ao fazer login. Tente novamente.");
+} catch (Throwable $e) {
+    responder(false, mensagemDeErro($e, "Erro ao fazer login. Tente novamente."), ["detalhe" => $e->getMessage()]);
 }
